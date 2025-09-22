@@ -568,7 +568,7 @@ def init_bold_fit_wf(
             (hmc_boldref_source_buffer, ds_coreg_boldref_wf, [
                 ('in_file', 'inputnode.source_files'),
             ]),
-            (ds_coreg_boldref_wf, regref_buffer, [('outputnode.boldref', 'boldref')]),
+            # (ds_coreg_boldref_wf, regref_buffer, [('outputnode.boldref', 'boldref')]),
             (ds_boldmask_wf, regref_buffer, [('outputnode.boldmask', 'boldmask')]),
         ])  # fmt:skip
 
@@ -593,6 +593,7 @@ def init_bold_fit_wf(
             skullstrip_bold_wf = init_skullstrip_bold_wf()
 
             workflow.connect([
+                (unwarp_boldref, regref_buffer, [('out_file', 'boldref')]),
                 (fmapref_buffer, unwarp_boldref, [('out', 'ref_file')]),
                 (enhance_boldref_wf, unwarp_boldref, [
                     ('outputnode.bias_corrected_file', 'in_file'),
@@ -605,8 +606,8 @@ def init_bold_fit_wf(
                 (unwarp_boldref, ds_coreg_boldref_wf, [
                     ('out_file', 'inputnode.boldref'),
                 ]),
-                (ds_coreg_boldref_wf, skullstrip_bold_wf, [
-                    ('outputnode.boldref', 'inputnode.in_file'),
+                (unwarp_boldref, skullstrip_bold_wf, [
+                    ('out_file', 'inputnode.in_file'),
                 ]),
                 (skullstrip_bold_wf, ds_boldmask_wf, [
                     ('outputnode.mask_file', 'inputnode.boldmask'),
@@ -622,6 +623,9 @@ def init_bold_fit_wf(
                 ])  # fmt:skip
         else:
             workflow.connect([
+                (hmc_boldref_source_buffer, regref_buffer, [
+                    ('in_file', 'boldref'),
+                ]),
                 (enhance_boldref_wf, ds_coreg_boldref_wf, [
                     ('outputnode.bias_corrected_file', 'inputnode.boldref'),
                 ]),
